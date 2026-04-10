@@ -1,0 +1,1136 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Space Situational Awareness System</title>
+    <link
+        href="https://fonts.googleapis.com/css2?family=Share+Tech+Mono&family=Rajdhani:wght@400;500;600;700&family=Exo+2:wght@300;400;600;700&display=swap"
+        rel="stylesheet" />
+    <style>
+        *,
+        *::before,
+        *::after {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        :root {
+            --bg0: #020913;
+            --bg1: #05111f;
+            --bg2: #071829;
+            --bg3: #0b2038;
+            --panel: #081520;
+            --border: rgba(0, 180, 255, 0.12);
+            --border-bright: rgba(0, 180, 255, 0.28);
+            --accent: #FF6B1A;
+            --accent2: #FFA040;
+            --teal: #00C9A7;
+            --blue: #1A8FFF;
+            --red: #FF3B3B;
+            --yellow: #FFD600;
+            --green: #00E676;
+            --text: #D0DFF0;
+            --text-dim: #5A7A99;
+            --text-bright: #F0F8FF;
+            --mono: 'Share Tech Mono', monospace;
+            --ui: 'Rajdhani', sans-serif;
+            --body: 'Exo 2', sans-serif;
+        }
+
+        body {
+            background: var(--bg0);
+            color: var(--text);
+            font-family: var(--body);
+            min-height: 100vh;
+            overflow-x: hidden;
+        }
+
+        /* Starfield */
+        body::before {
+            content: '';
+            position: fixed;
+            inset: 0;
+            background-image:
+                radial-gradient(1px 1px at 15% 20%, rgba(255, 255, 255, 0.5) 0%, transparent 100%),
+                radial-gradient(1px 1px at 42% 8%, rgba(255, 255, 255, 0.4) 0%, transparent 100%),
+                radial-gradient(1px 1px at 67% 35%, rgba(255, 255, 255, 0.5) 0%, transparent 100%),
+                radial-gradient(1px 1px at 88% 12%, rgba(255, 255, 255, 0.3) 0%, transparent 100%),
+                radial-gradient(1px 1px at 5% 75%, rgba(255, 255, 255, 0.4) 0%, transparent 100%),
+                radial-gradient(1px 1px at 55% 88%, rgba(255, 255, 255, 0.3) 0%, transparent 100%),
+                radial-gradient(1px 1px at 80% 60%, rgba(255, 255, 255, 0.4) 0%, transparent 100%),
+                radial-gradient(1px 1px at 25% 52%, rgba(255, 255, 255, 0.3) 0%, transparent 100%),
+                radial-gradient(2px 2px at 94% 42%, rgba(255, 200, 100, 0.4) 0%, transparent 100%),
+                radial-gradient(2px 2px at 30% 88%, rgba(200, 220, 255, 0.4) 0%, transparent 100%);
+            pointer-events: none;
+            z-index: 0;
+        }
+
+        .wrap {
+            position: relative;
+            z-index: 1;
+            max-width: 1440px;
+            margin: 0 auto;
+            padding: 0 20px 40px;
+        }
+
+        /* ── HEADER ── */
+        header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 18px 0 14px;
+            border-bottom: 1px solid var(--border-bright);
+            gap: 12px;
+            flex-wrap: wrap;
+        }
+
+        .logo-area {
+            display: flex;
+            align-items: center;
+            gap: 16px;
+        }
+
+        .logo-mark {
+            width: 52px;
+            height: 52px;
+            border-radius: 50%;
+            background: conic-gradient(from 0deg, #FF6B1A 0% 33%, #FFA040 33% 66%, #FF6B1A 66% 100%);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-family: var(--ui);
+            font-weight: 700;
+            font-size: 11px;
+            color: #fff;
+            letter-spacing: 0.5px;
+            box-shadow: 0 0 20px rgba(255, 107, 26, 0.35);
+            flex-shrink: 0;
+        }
+
+        .logo-text h1 {
+            font-family: var(--ui);
+            font-weight: 700;
+            font-size: 20px;
+            color: var(--text-bright);
+            letter-spacing: 1.5px;
+        }
+
+        .logo-text p {
+            font-size: 11px;
+            color: var(--accent2);
+            letter-spacing: 2px;
+            font-family: var(--mono);
+            text-transform: uppercase;
+        }
+
+        .header-right {
+            display: flex;
+            align-items: center;
+            gap: 20px;
+            flex-wrap: wrap;
+        }
+
+        .live-badge {
+            display: flex;
+            align-items: center;
+            gap: 7px;
+            font-family: var(--mono);
+            font-size: 11px;
+            color: var(--green);
+            padding: 5px 12px;
+            border: 1px solid rgba(0, 230, 118, 0.3);
+            border-radius: 20px;
+        }
+
+        .live-dot {
+            width: 7px;
+            height: 7px;
+            border-radius: 50%;
+            background: var(--green);
+            animation: pulse 1.4s ease-in-out infinite;
+        }
+
+        @keyframes pulse {
+
+            0%,
+            100% {
+                opacity: 1;
+                transform: scale(1)
+            }
+
+            50% {
+                opacity: 0.4;
+                transform: scale(0.7)
+            }
+        }
+
+        .clock {
+            font-family: var(--mono);
+            font-size: 13px;
+            color: var(--text-dim);
+        }
+
+        .mission-id {
+            font-family: var(--mono);
+            font-size: 11px;
+            color: var(--blue);
+            letter-spacing: 1px;
+        }
+
+        /* ── STATUS STRIP ── */
+        .status-strip {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 12px;
+            margin: 18px 0;
+        }
+
+        .status-card {
+            padding: 14px 18px;
+            border-radius: 8px;
+            border: 1px solid;
+            display: flex;
+            align-items: center;
+            gap: 14px;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .status-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 2px;
+        }
+
+        .status-card.critical {
+            background: rgba(255, 59, 59, 0.08);
+            border-color: rgba(255, 59, 59, 0.4);
+        }
+
+        .status-card.critical::before {
+            background: var(--red);
+            animation: flash 0.9s ease-in-out infinite alternate;
+        }
+
+        @keyframes flash {
+            from {
+                opacity: 1
+            }
+
+            to {
+                opacity: 0.3
+            }
+        }
+
+        .status-card.warning {
+            background: rgba(255, 214, 0, 0.06);
+            border-color: rgba(255, 214, 0, 0.35);
+        }
+
+        .status-card.warning::before {
+            background: var(--yellow);
+        }
+
+        .status-card.nominal {
+            background: rgba(0, 230, 118, 0.06);
+            border-color: rgba(0, 230, 118, 0.3);
+        }
+
+        .status-card.nominal::before {
+            background: var(--green);
+        }
+
+        .status-icon {
+            font-size: 26px;
+            flex-shrink: 0;
+        }
+
+        .status-label {
+            font-family: var(--mono);
+            font-size: 10px;
+            color: var(--text-dim);
+            letter-spacing: 2px;
+            text-transform: uppercase;
+        }
+
+        .status-value {
+            font-family: var(--ui);
+            font-weight: 700;
+            font-size: 17px;
+            margin: 2px 0;
+        }
+
+        .status-card.critical .status-value {
+            color: var(--red);
+        }
+
+        .status-card.warning .status-value {
+            color: var(--yellow);
+        }
+
+        .status-card.nominal .status-value {
+            color: var(--green);
+        }
+
+        .status-detail {
+            font-size: 12px;
+            color: var(--text-dim);
+            line-height: 1.4;
+        }
+
+        /* ── MAIN GRID ── */
+        .main-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            grid-template-rows: auto auto;
+            gap: 16px;
+        }
+
+        .panel {
+            background: var(--panel);
+            border: 1px solid var(--border);
+            border-radius: 10px;
+            overflow: hidden;
+        }
+
+        .panel-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 12px 18px;
+            border-bottom: 1px solid var(--border);
+            background: rgba(255, 255, 255, 0.02);
+        }
+
+        .panel-title {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            font-family: var(--ui);
+            font-weight: 600;
+            font-size: 14px;
+            color: var(--text-bright);
+            letter-spacing: 0.8px;
+        }
+
+        .panel-icon {
+            font-size: 18px;
+        }
+
+        .panel-badge {
+            font-family: var(--mono);
+            font-size: 10px;
+            padding: 3px 9px;
+            border-radius: 12px;
+            letter-spacing: 1px;
+        }
+
+        .badge-critical {
+            background: rgba(255, 59, 59, 0.15);
+            color: var(--red);
+            border: 1px solid rgba(255, 59, 59, 0.4);
+        }
+
+        .badge-warning {
+            background: rgba(255, 214, 0, 0.1);
+            color: var(--yellow);
+            border: 1px solid rgba(255, 214, 0, 0.4);
+        }
+
+        .badge-nominal {
+            background: rgba(0, 230, 118, 0.08);
+            color: var(--green);
+            border: 1px solid rgba(0, 230, 118, 0.3);
+        }
+
+        .panel-body {
+            padding: 16px 18px;
+        }
+
+        /* ── CONJUNCTION TABLE ── */
+        .conj-row {
+            display: grid;
+            grid-template-columns: 1fr 1fr 80px 60px;
+            align-items: center;
+            padding: 9px 12px;
+            border-radius: 6px;
+            margin-bottom: 5px;
+            border: 1px solid transparent;
+            transition: border-color 0.2s, background 0.2s;
+            cursor: pointer;
+            gap: 8px;
+        }
+
+        .conj-row:hover {
+            background: rgba(255, 255, 255, 0.04);
+            border-color: var(--border-bright);
+        }
+
+        .conj-row.critical-row {
+            background: rgba(255, 59, 59, 0.07);
+            border-color: rgba(255, 59, 59, 0.25);
+        }
+
+        .sat-name {
+            font-family: var(--mono);
+            font-size: 12px;
+            color: var(--text);
+        }
+
+        .sat-name span {
+            color: var(--text-dim);
+            font-size: 10px;
+            display: block;
+        }
+
+        .dist-bar-wrap {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .dist-bar {
+            height: 4px;
+            border-radius: 2px;
+            flex: 1;
+            background: rgba(255, 255, 255, 0.08);
+            overflow: hidden;
+        }
+
+        .dist-bar-fill {
+            height: 100%;
+            border-radius: 2px;
+        }
+
+        .dist-val {
+            font-family: var(--mono);
+            font-size: 11px;
+            text-align: right;
+        }
+
+        .risk-pill {
+            font-family: var(--mono);
+            font-size: 9px;
+            padding: 3px 8px;
+            border-radius: 10px;
+            text-align: center;
+            font-weight: 600;
+            letter-spacing: 0.5px;
+        }
+
+        .risk-critical {
+            background: rgba(255, 59, 59, 0.2);
+            color: var(--red);
+            border: 1px solid rgba(255, 59, 59, 0.5);
+            animation: flash 0.9s ease-in-out infinite alternate;
+        }
+
+        .risk-caution {
+            background: rgba(255, 214, 0, 0.1);
+            color: var(--yellow);
+            border: 1px solid rgba(255, 214, 0, 0.4);
+        }
+
+        .risk-safe {
+            background: rgba(0, 230, 118, 0.08);
+            color: var(--green);
+            border: 1px solid rgba(0, 230, 118, 0.25);
+        }
+
+        .conj-header {
+            display: grid;
+            grid-template-columns: 1fr 1fr 80px 60px;
+            padding: 6px 12px;
+            gap: 8px;
+        }
+
+        .conj-header span {
+            font-family: var(--mono);
+            font-size: 10px;
+            color: var(--text-dim);
+            letter-spacing: 1px;
+            text-transform: uppercase;
+        }
+
+        /* ── ASTEROID PANEL ── */
+        .asteroid-list {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+
+        .asteroid-row {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 8px 12px;
+            border-radius: 6px;
+            background: rgba(255, 255, 255, 0.02);
+            border: 1px solid var(--border);
+            cursor: pointer;
+            transition: border-color 0.2s;
+        }
+
+        .asteroid-row:hover {
+            border-color: var(--border-bright);
+        }
+
+        .asteroid-row.hazardous {
+            background: rgba(255, 214, 0, 0.05);
+            border-color: rgba(255, 214, 0, 0.3);
+        }
+
+        .asteroid-name {
+            font-family: var(--mono);
+            font-size: 12px;
+            color: var(--text);
+            min-width: 90px;
+        }
+
+        .asteroid-dist-bar {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            gap: 3px;
+        }
+
+        .asteroid-track {
+            height: 5px;
+            background: rgba(255, 255, 255, 0.07);
+            border-radius: 3px;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .asteroid-fill {
+            height: 100%;
+            border-radius: 3px;
+            position: absolute;
+            left: 0;
+            top: 0;
+        }
+
+        .asteroid-dist-label {
+            font-family: var(--mono);
+            font-size: 10px;
+            color: var(--text-dim);
+        }
+
+        .hazard-tag {
+            font-family: var(--mono);
+            font-size: 9px;
+            padding: 3px 7px;
+            border-radius: 8px;
+            white-space: nowrap;
+            flex-shrink: 0;
+        }
+
+        .hazard-yes {
+            background: rgba(255, 214, 0, 0.12);
+            color: var(--yellow);
+            border: 1px solid rgba(255, 214, 0, 0.4);
+        }
+
+        .hazard-no {
+            background: rgba(255, 255, 255, 0.04);
+            color: var(--text-dim);
+            border: 1px solid var(--border);
+        }
+
+        /* Earth reference line */
+        .earth-ref {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            margin: 8px 12px 10px;
+            font-family: var(--mono);
+            font-size: 10px;
+            color: var(--text-dim);
+        }
+
+        .earth-ref-line {
+            flex: 1;
+            height: 1px;
+            background: rgba(26, 143, 255, 0.3);
+        }
+
+        .ld-markers {
+            display: flex;
+            justify-content: space-between;
+            padding: 0 12px 6px;
+        }
+
+        .ld-markers span {
+            font-family: var(--mono);
+            font-size: 9px;
+            color: var(--text-dim);
+        }
+
+        /* ── SPACE WEATHER ── */
+        .weather-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 12px;
+            margin-bottom: 14px;
+        }
+
+        .wx-card {
+            padding: 12px 14px;
+            background: rgba(255, 255, 255, 0.02);
+            border: 1px solid var(--border);
+            border-radius: 8px;
+        }
+
+        .wx-label {
+            font-family: var(--mono);
+            font-size: 10px;
+            color: var(--text-dim);
+            letter-spacing: 1px;
+            margin-bottom: 4px;
+        }
+
+        .wx-value {
+            font-family: var(--mono);
+            font-size: 18px;
+            color: var(--teal);
+            font-weight: 600;
+        }
+
+        .wx-unit {
+            font-family: var(--mono);
+            font-size: 10px;
+            color: var(--text-dim);
+            margin-top: 2px;
+        }
+
+        .wx-class {
+            font-family: var(--ui);
+            font-size: 13px;
+            color: var(--green);
+            margin-top: 2px;
+        }
+
+        /* Flux chart */
+        .flux-chart-wrap {
+            margin-top: 8px;
+        }
+
+        .flux-chart-label {
+            font-family: var(--mono);
+            font-size: 10px;
+            color: var(--text-dim);
+            margin-bottom: 6px;
+            letter-spacing: 1px;
+        }
+
+        .flux-bars {
+            display: flex;
+            align-items: flex-end;
+            gap: 3px;
+            height: 60px;
+            padding: 0 4px;
+        }
+
+        .flux-bar {
+            flex: 1;
+            border-radius: 2px 2px 0 0;
+            background: linear-gradient(to top, rgba(0, 201, 167, 0.7), rgba(0, 201, 167, 0.2));
+            min-height: 3px;
+            transition: height 0.3s;
+        }
+
+        .flux-bar.peak {
+            background: linear-gradient(to top, rgba(255, 214, 0, 0.8), rgba(255, 214, 0, 0.2));
+        }
+
+        .flux-timestamp {
+            font-family: var(--mono);
+            font-size: 9px;
+            color: var(--text-dim);
+            text-align: right;
+            margin-top: 4px;
+        }
+
+        /* Orbital radar viz */
+        .radar-wrap {
+            display: flex;
+            justify-content: center;
+            margin: 8px 0 12px;
+        }
+
+        /* ── ALERT FOOTER ── */
+        .alerts-bar {
+            margin-top: 16px;
+            border: 1px solid rgba(255, 59, 59, 0.4);
+            border-radius: 8px;
+            background: rgba(255, 59, 59, 0.06);
+            padding: 12px 20px;
+            display: flex;
+            align-items: center;
+            gap: 16px;
+            flex-wrap: wrap;
+        }
+
+        .alert-label {
+            font-family: var(--mono);
+            font-size: 11px;
+            color: var(--red);
+            letter-spacing: 2px;
+            font-weight: 700;
+            white-space: nowrap;
+            animation: flash 0.9s ease-in-out infinite alternate;
+        }
+
+        .alert-sep {
+            width: 1px;
+            height: 20px;
+            background: rgba(255, 59, 59, 0.3);
+        }
+
+        .alert-msg {
+            font-family: var(--body);
+            font-size: 13px;
+            color: var(--text);
+        }
+
+        .alert-msg strong {
+            color: var(--red);
+            font-weight: 600;
+        }
+
+        .alert-actions {
+            display: flex;
+            gap: 8px;
+            margin-left: auto;
+        }
+
+        .btn-alert {
+            padding: 6px 14px;
+            border-radius: 6px;
+            font-family: var(--ui);
+            font-weight: 600;
+            font-size: 12px;
+            letter-spacing: 0.5px;
+            cursor: pointer;
+            border: none;
+        }
+
+        .btn-primary {
+            background: var(--red);
+            color: #fff;
+        }
+
+        .btn-outline {
+            background: transparent;
+            color: var(--text-dim);
+            border: 1px solid var(--border-bright);
+        }
+
+        /* SSA Info strip */
+        .info-strip {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 10px;
+            margin: 16px 0;
+        }
+
+        .info-tile {
+            background: var(--panel);
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            padding: 12px 14px;
+            text-align: center;
+        }
+
+        .info-tile .num {
+            font-family: var(--mono);
+            font-size: 24px;
+            color: var(--text-bright);
+            font-weight: 700;
+            line-height: 1;
+        }
+
+        .info-tile .lbl {
+            font-family: var(--mono);
+            font-size: 9px;
+            color: var(--text-dim);
+            letter-spacing: 1.5px;
+            margin-top: 4px;
+            text-transform: uppercase;
+        }
+
+        .info-tile .num.warn {
+            color: var(--yellow);
+        }
+
+        .info-tile .num.crit {
+            color: var(--red);
+        }
+
+        .info-tile .num.ok {
+            color: var(--green);
+        }
+
+        .info-tile .num.blue {
+            color: var(--blue);
+        }
+
+        .span-full {
+            grid-column: 1 / -1;
+        }
+
+        /* Radar SVG */
+        .orbital-radar svg {
+            display: block;
+            margin: 0 auto;
+        }
+
+        @media (max-width: 860px) {
+            .main-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .status-strip {
+                grid-template-columns: 1fr;
+            }
+
+            .info-strip {
+                grid-template-columns: repeat(2, 1fr);
+            }
+        }
+    </style>
+</head>
+
+<body>
+    <div class="wrap">
+
+        <!-- HEADER -->
+        <header>
+            <div class="logo-area">
+                <div class="logo-mark">ISRO</div>
+                <div class="logo-text">
+                    <h1>SPACE SITUATIONAL AWARENESS System</h1>
+                    <p>Control Room</p>
+                </div>
+            </div>
+            <div class="header-right">
+                <span class="mission-id">OPS-2026-0410-SSA</span>
+                <div class="live-badge">
+                    <div class="live-dot"></div>LIVE TELEMETRY
+                </div>
+                <div class="clock" id="clockEl">Loading...</div>
+            </div>
+        </header>
+
+        <!-- INFO STRIP -->
+        <div class="info-strip">
+            <div class="info-tile">
+                <div class="num crit" id="critCount">8</div>
+                <div class="lbl">Critical Conjunctions</div>
+            </div>
+            <div class="info-tile">
+                <div class="num warn">1</div>
+                <div class="lbl">Hazardous Asteroids</div>
+            </div>
+            <div class="info-tile">
+                <div class="num ok">B</div>
+                <div class="lbl">Solar X-Ray Class</div>
+            </div>
+            <div class="info-tile">
+                <div class="num blue">10</div>
+                <div class="lbl">Near-Earth Objects Tracked</div>
+            </div>
+        </div>
+
+        <!-- STATUS STRIP -->
+        <div class="status-strip">
+            <div class="status-card critical">
+                <div class="status-icon">⚠</div>
+                <div>
+                    <div class="status-label">Orbital Conjunction</div>
+                    <div class="status-value">CRITICAL</div>
+                    <div class="status-detail">ISS (UNITY) ↔ ISS (ZARYA) — 0.00 km separation</div>
+                </div>
+            </div>
+            <div class="status-card warning">
+                <div class="status-icon">☄</div>
+                <div>
+                    <div class="status-label">Asteroid Proximity</div>
+                    <div class="status-value">MONITOR</div>
+                    <div class="status-detail">1 PHO within LD range — (2026 GE) at 176,709 km</div>
+                </div>
+            </div>
+            <div class="status-card nominal">
+                <div class="status-icon">☀</div>
+                <div>
+                    <div class="status-label">Space Weather</div>
+                    <div class="status-value">NOMINAL</div>
+                    <div class="status-detail">Max flux 4.49×10⁻⁷ W/m² · No solar event active</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- MAIN GRID -->
+        <div class="main-grid">
+
+            <!-- PANEL 1: Orbital Conjunctions -->
+            <div class="panel">
+                <div class="panel-header">
+                    <div class="panel-title">
+                        <span class="panel-icon">🛰</span>
+                        Orbital Conjunction Risk Assessment
+                    </div>
+                    <span class="panel-badge badge-critical">8 ALERTS</span>
+                </div>
+
+                <!-- Radar Viz -->
+                <div style="padding:12px 18px 0; display:flex; justify-content:center;">
+                    <svg width="280" height="160" viewBox="0 0 280 160" style="overflow:visible">
+                        <!-- Rings -->
+                        <circle cx="140" cy="80" r="70" fill="none" stroke="rgba(0,180,255,0.08)" stroke-width="1" />
+                        <circle cx="140" cy="80" r="50" fill="none" stroke="rgba(0,180,255,0.1)" stroke-width="1" />
+                        <circle cx="140" cy="80" r="30" fill="none" stroke="rgba(0,180,255,0.14)" stroke-width="1" />
+                        <circle cx="140" cy="80" r="10" fill="none" stroke="rgba(0,180,255,0.2)" stroke-width="1" />
+                        <!-- Cross-hairs -->
+                        <line x1="70" y1="80" x2="210" y2="80" stroke="rgba(0,180,255,0.1)" stroke-width="0.5" />
+                        <line x1="140" y1="10" x2="140" y2="150" stroke="rgba(0,180,255,0.1)" stroke-width="0.5" />
+                        <!-- Sweep animation -->
+                        <line id="sweep" x1="140" y1="80" x2="140" y2="10" stroke="rgba(0,230,118,0.4)"
+                            stroke-width="1.5" />
+                        <!-- Earth -->
+                        <circle cx="140" cy="80" r="6" fill="#1A8FFF" opacity="0.9" />
+                        <circle cx="140" cy="80" r="6" fill="none" stroke="rgba(26,143,255,0.5)" stroke-width="3"
+                            opacity="0.4" />
+                        <!-- Sat dots - critical in red, others in teal -->
+                        <circle cx="140" cy="72" r="4" fill="#FF3B3B">
+                            <animate attributeName="opacity" values="1;0.3;1" dur="0.8s" repeatCount="indefinite" />
+                        </circle>
+                        <circle cx="140" cy="68" r="3.5" fill="#FF3B3B">
+                            <animate attributeName="opacity" values="1;0.3;1" dur="0.9s" repeatCount="indefinite" />
+                        </circle>
+                        <circle cx="165" cy="55" r="3" fill="#FF3B3B">
+                            <animate attributeName="opacity" values="1;0.3;1" dur="1.0s" repeatCount="indefinite" />
+                        </circle>
+                        <circle cx="175" cy="75" r="3" fill="#FF3B3B">
+                            <animate attributeName="opacity" values="1;0.3;1" dur="0.85s" repeatCount="indefinite" />
+                        </circle>
+                        <circle cx="110" cy="60" r="3" fill="#FF3B3B">
+                            <animate attributeName="opacity" values="1;0.3;1" dur="0.95s" repeatCount="indefinite" />
+                        </circle>
+                        <circle cx="120" cy="92" r="2.5" fill="#FFD600" />
+                        <circle cx="155" cy="100" r="2.5" fill="#00C9A7" />
+                        <circle cx="190" cy="65" r="2.5" fill="#00C9A7" />
+                        <!-- Labels -->
+                        <text x="140" y="58" fill="#FF3B3B" font-size="8" font-family="Share Tech Mono"
+                            text-anchor="middle" opacity="0.9">CRIT ZONE</text>
+                        <text x="213" y="84" fill="rgba(90,122,153,0.8)" font-size="8"
+                            font-family="Share Tech Mono">1000 km</text>
+                        <text x="193" y="84" fill="rgba(90,122,153,0.8)" font-size="8" font-family="Share Tech Mono">500
+                            km</text>
+                    </svg>
+                </div>
+
+                <div class="panel-body" style="padding-top:8px">
+                    <div class="conj-header">
+                        <span>Target Satellite</span>
+                        <span>Threat Object</span>
+                        <span>Miss Dist.</span>
+                        <span>Risk</span>
+                    </div>
+
+                    <div id="conjList"></div>
+                </div>
+            </div>
+
+            <!-- PANEL 2: Asteroid Proximity -->
+            <div class="panel">
+                <div class="panel-header">
+                    <div class="panel-title">
+                        <span class="panel-icon">☄</span>
+                        Near-Earth Object Proximity Monitor
+                    </div>
+                    <span class="panel-badge badge-warning">1 PHO</span>
+                </div>
+                <div class="panel-body">
+                    <div class="ld-markers">
+                        <span>0 LD</span>
+                        <span>1 LD (384,400 km)</span>
+                        <span>10 LD</span>
+                        <span>100 LD</span>
+                    </div>
+                    <div class="earth-ref">
+                        <span>◉ EARTH</span>
+                        <div class="earth-ref-line"></div>
+                        <span>← Closer</span>
+                    </div>
+
+                    <div class="asteroid-list" id="asteroidList"></div>
+                </div>
+            </div>
+
+            <!-- PANEL 3: Space Weather -->
+            <div class="panel span-full" style="grid-column: 1 / -1;">
+                <div class="panel-header">
+                    <div class="panel-title">
+                        <span class="panel-icon">🌞</span>
+                        Solar & Space Weather — GOES-16 X-Ray Monitor
+                    </div>
+                    <span class="panel-badge badge-nominal">NOMINAL</span>
+                </div>
+                <div class="panel-body">
+                    <div style="display:grid; grid-template-columns: 1fr 1fr 1fr 2fr; gap:12px; align-items:start">
+
+                        <div class="wx-card">
+                            <div class="wx-label">PEAK X-RAY FLUX</div>
+                            <div class="wx-value">4.49×10⁻⁷</div>
+                            <div class="wx-unit">W/m² · 0.1–0.8 nm</div>
+                            <div class="wx-class">Class B (Sub-flare)</div>
+                        </div>
+
+                        <div class="wx-card">
+                            <div class="wx-label">SOFT X-RAY (0.05–0.4nm)</div>
+                            <div class="wx-value">2×10⁻⁹</div>
+                            <div class="wx-unit">W/m² · 10 readings avg</div>
+                            <div class="wx-class" style="color:var(--green)">Quiet</div>
+                        </div>
+
+                        <div class="wx-card">
+                            <div class="wx-label">ALERT THRESHOLD</div>
+                            <div class="wx-value" style="color:var(--green); font-size:14px">NO ALERTS</div>
+                            <div class="wx-unit" style="margin-top:6px">M-class: 10⁻⁵ W/m²</div>
+                            <div class="wx-unit">X-class: 10⁻⁴ W/m²</div>
+                        </div>
+
+                        <div>
+                            <div class="flux-chart-label">X-RAY FLUX TIME SERIES · LAST 10 READINGS (0.1–0.8nm)</div>
+                            <div class="flux-bars" id="fluxBars"></div>
+                            <div class="flux-timestamp">Latest: 2026-04-10T05:49:00Z</div>
+                            <div style="display:flex; gap:16px; margin-top:8px; flex-wrap:wrap">
+                                <div
+                                    style="display:flex; align-items:center; gap:5px; font-family:var(--mono); font-size:10px; color:var(--text-dim)">
+                                    <div style="width:10px;height:4px;border-radius:2px;background:rgba(0,201,167,0.7)">
+                                    </div>0.1–0.8nm (GOES Long)
+                                </div>
+                                <div
+                                    style="display:flex; align-items:center; gap:5px; font-family:var(--mono); font-size:10px; color:var(--text-dim)">
+                                    <div style="width:10px;height:4px;border-radius:2px;background:rgba(255,214,0,0.7)">
+                                    </div>0.05–0.4nm (GOES Short)
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+        </div>
+
+        <!-- ALERT FOOTER -->
+        <div class="alerts-bar">
+            <span class="alert-label">⚠ ALERT ACTIVE</span>
+            <div class="alert-sep"></div>
+            <span class="alert-msg">
+                <strong>CONJUNCTION CRITICAL:</strong> ISS (UNITY) and ISS (ZARYA) registered 0.00 km separation.
+                Immediate manoeuvre assessment required. CSS (TIANHE) ↔ CSS (MENGTIAN) similarly flagged.
+            </span>
+            <div class="alert-actions">
+                <button class="btn-alert btn-outline" onclick="this.textContent='Acknowledged'">Acknowledge</button>
+                <button class="btn-alert btn-primary">Notify Flight Ops</button>
+            </div>
+        </div>
+
+    </div>
+
+    <script>
+        // Clock
+        function tick() {
+            const now = new Date();
+            document.getElementById('clockEl').textContent =
+                now.toUTCString().replace('GMT', 'UTC').slice(0, -4);
+        }
+        tick(); setInterval(tick, 1000);
+
+        // Conjunction data
+        const conjData = __CONJ_DATA__;
+
+        const conjList = document.getElementById('conjList');
+        conjData.forEach(c => {
+            const isCrit = c.risk === 'critical';
+            const isWarn = c.risk === 'caution';
+            const riskLabel = isCrit ? 'CRITICAL' : isWarn ? 'CAUTION' : 'SAFE';
+            const riskClass = isCrit ? 'risk-critical' : isWarn ? 'risk-caution' : 'risk-safe';
+            const barColor = isCrit ? '#FF3B3B' : isWarn ? '#FFD600' : '#00E676';
+            const barPct = isCrit ? 0 : isWarn ? 15 : 60;
+
+            const row = document.createElement('div');
+            row.className = 'conj-row' + (isCrit ? ' critical-row' : '');
+            row.innerHTML = `
+    <div class="sat-name">${c.t}<span>Target</span></div>
+    <div class="sat-name">${c.s}<span>Threat</span></div>
+    <div class="dist-bar-wrap">
+      <div class="dist-bar"><div class="dist-bar-fill" style="width:${barPct}%;background:${barColor}"></div></div>
+      <span class="dist-val" style="color:${barColor}">${c.dist.toFixed(2)} km</span>
+    </div>
+    <span class="risk-pill ${riskClass}">${riskLabel}</span>`;
+            conjList.appendChild(row);
+        });
+
+        // Asteroid data (max miss dist ~ 3.67M km, LD=384400)
+        const asteroids = __ASTEROIDS_DATA__;
+        const maxDist = 3800000;
+        const moonLD = 384400;
+
+        const asteroidList = document.getElementById('asteroidList');
+        asteroids.forEach(a => {
+            const pct = Math.min((a.dist / maxDist) * 100, 100);
+            const ldVal = (a.dist / moonLD).toFixed(2);
+            const barColor = a.hazard ? '#FFD600' :
+                (a.dist < moonLD ? '#FF9944' : a.dist < 2 * moonLD ? '#00C9A7' : 'rgba(0,201,167,0.4)');
+
+            const row = document.createElement('div');
+            row.className = 'asteroid-row' + (a.hazard ? ' hazardous' : '');
+            row.innerHTML = `
+    <div class="asteroid-name">${a.name}</div>
+    <div class="asteroid-dist-bar">
+      <div class="asteroid-track">
+        <div class="asteroid-fill" style="width:${pct}%;background:${barColor}"></div>
+      </div>
+      <div class="asteroid-dist-label">${a.dist.toLocaleString()} km &nbsp;·&nbsp; ${ldVal} LD</div>
+    </div>
+    <span class="hazard-tag ${a.hazard ? 'hazard-yes' : 'hazard-no'}">${a.hazard ? '⚠ PHO' : 'SAFE'}</span>`;
+            asteroidList.appendChild(row);
+        });
+
+        // Flux chart — alternating bands data (0.1-0.8nm readings)
+        const fluxReadings = __FLUX_DATA__;
+        const maxFlux = Math.max(...fluxReadings) * 1.2;
+        const fluxBars = document.getElementById('fluxBars');
+        fluxReadings.forEach((v, i) => {
+            const h = (v / maxFlux) * 100;
+            const bar = document.createElement('div');
+            bar.className = 'flux-bar' + (i === fluxReadings.length - 1 ? ' peak' : '');
+            bar.style.height = h + '%';
+            fluxBars.appendChild(bar);
+        });
+
+        // Radar sweep animation
+        let angle = -90;
+        function sweep() {
+            angle = (angle + 2) % 360;
+            const rad = angle * Math.PI / 180;
+            const x = 140 + 70 * Math.cos(rad);
+            const y = 80 + 70 * Math.sin(rad);
+            const el = document.getElementById('sweep');
+            if (el) { el.setAttribute('x2', x.toFixed(1)); el.setAttribute('y2', y.toFixed(1)); }
+            requestAnimationFrame(sweep);
+        }
+        sweep();
+    </script>
+</body>
+
+</html>

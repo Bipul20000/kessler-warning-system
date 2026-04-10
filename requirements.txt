@@ -1,0 +1,6 @@
+requests
+pandas
+duckdb
+skyfield
+numpy
+streamlit
