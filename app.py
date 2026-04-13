@@ -25,7 +25,7 @@ if md_token is None:
 
 @st.cache_resource
 def get_connection():
-    return duckdb.connect(f'md:?motherduck_token={md_token}')
+    return duckdb.connect(f'md:?motherduck_token={md_token}', config={'memory_limit': '500MB'})
 
 con = get_connection()
 
